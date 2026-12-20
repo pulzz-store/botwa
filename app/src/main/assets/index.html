@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Asisten JP</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #1a1a20;
+      --border: #25252c;
+      --border-strong: #34343e;
+      --text: #f4f4f5;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
+      --accent: #22c55e;
+      --accent-dim: rgba(34, 197, 94, 0.14);
+      --accent-text: #052e16;
+      --sky: #38bdf8;
+      --sky-dim: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+
+    .app { max-width: 520px; margin: 0 auto; padding: 0 14px 18px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 9, 11, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      margin: 0 -14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+    .dot.off { background: var(--red); }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+    }
+
+    .pill.ok { border-color: rgba(34,197,94,0.4); background: var(--accent-dim); color: var(--accent); }
+    .pill.warn { border-color: rgba(245,158,11,0.4); background: var(--amber-dim); color: var(--amber); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted { color: var(--text-2); font-size: 12.5px; }
+    .dim { color: var(--text-3); font-size: 11.5px; }
+    .mono { font-family: var(--mono); }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-10 { margin-top: 10px; }
+    .sep { height: 1px; background: var(--border); margin: 12px 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.78; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 650; }
+    .btn-sky { background: var(--sky-dim); border-color: rgba(56,189,248,0.35); color: var(--sky); }
+    .btn-danger { background: var(--red-dim); border-color: rgba(239,68,68,0.35); color: var(--red); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-2); }
+    .btn-sm { min-height: 32px; padding: 0 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    .perm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .perm-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .perm-row:first-child { padding-top: 2px; }
+    .perm-name { font-size: 13px; font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--accent-dim); border-color: rgba(34,197,94,0.35); color: var(--accent); }
+    .badge-amber { background: var(--amber-dim); border-color: rgba(245,158,11,0.35); color: var(--amber); }
+    .badge-red { background: var(--red-dim); border-color: rgba(239,68,68,0.35); color: var(--red); }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-2);
+      margin: 10px 0 5px;
+      font-weight: 500;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      padding: 10px 11px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 100px; resize: vertical; line-height: 1.45; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .switch {
+      width: 44px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #27272f;
+      border-radius: 999px;
+      position: relative;
+      outline: none;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+    .switch::after {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e4e4e7;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.16s ease;
+    }
+    .switch:checked { background: var(--accent); border-color: var(--accent); }
+    .switch:checked::after { transform: translateX(20px); background: #052e16; }
+
+    .match-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+    }
+    .match-box.ok { border-color: rgba(34,197,94,0.45); background: var(--accent-dim); }
+    .match-box.warn { border-color: rgba(245,158,11,0.4); background: var(--amber-dim); }
+
+    .list-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .note-box {
+      border: 1px solid rgba(245,158,11,0.35);
+      background: rgba(245,158,11,0.08);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #fde68a;
+      line-height: 1.5;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(14, 14, 17, 0.97);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-3);
+      font-family: var(--font);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--text); background: var(--surface-2); }
+    .nav-btn svg { width: 19px; height: 19px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(10px);
+      z-index: 70;
+      background: #27272a;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      max-width: 90vw;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .log-entry {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .empty { text-align: center; padding: 18px 8px; color: var(--text-3); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot off" id="topDot"></span>
+        <h1>Asisten JP</h1>
+      </div>
+      <span class="pill warn" id="topPill">Cek izin</span>
+    </header>
+
+    <!-- TAB 1: KONTROL & IZIN -->
+    <section class="tab-panel active" id="tab-home">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div style="font-size:14px;font-weight:650;">Tombol Melayang di Atas WA</div>
+            <div class="dim" id="overlayDesc">Status: Nonaktif</div>
+          </div>
+          <span class="badge" id="overlayBadge">OFF</span>
+        </div>
+        <div class="grid-2 mt-10">
+          <button class="btn btn-primary" id="btnToggleOverlay">Aktifkan Melayang</button>
+          <button class="btn btn-sky" id="btnOpenWa">Buka WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Izin Wajib Android</span>
+          <button class="btn btn-sm btn-ghost" id="btnRefreshPerms">Cek Ulang</button>
+        </div>
+        <div class="perm-row">
+          <div style="min-width:0;flex:1;">
+            <div class="perm-name">Tampilkan di Atas Aplikasi</div>
+            <div class="dim">Untuk tombol melayang [JP] [Tanya] [Stop]</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span class="badge" id="badgeOverlayPerm">—</span>
+            <button class="btn btn-sm" id="btnPermOverlay">Buka</button>
+          </div>
+        </div>
+        <div class="perm-row">
+          <div style="min-width:0;flex:1;">
+            <div class="perm-name">Layanan Aksesibilitas</div>
+            <div class="dim">Baca chat WA, scroll, dan klik Teruskan</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span class="badge" id="badgeA11yPerm">—</span>
+            <button class="btn btn-sm" id="btnPermA11y">Buka</button>
+          </div>
+        </div>
+        <div class="perm-row">
+          <div style="min-width:0;flex:1;">
+            <div class="perm-name">Notifikasi Foreground</div>
+            <div class="dim">Agar tombol melayang stabil di latar belakang</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span class="badge" id="badgeNotifPerm">—</span>
+            <button class="btn btn-sm" id="btnPermNotif">Izinkan</button>
+          </div>
+        </div>
+        <div class="perm-row">
+          <div style="min-width:0;flex:1;">
+            <div class="perm-name">Abaikan Optimasi Baterai</div>
+            <div class="dim">Cegah layanan dimatikan otomatis oleh ColorOS</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span class="badge" id="badgeBatPerm">—</span>
+            <button class="btn btn-sm" id="btnPermBat">Atur</button>
+          </div>
+        </div>
+        <div class="mt-10">
+          <button class="btn btn-ghost btn-block btn-sm" id="btnOpenAppInfo">Buka Info Aplikasi (Setelan Terbatas Android 13+)</button>
+        </div>
+      </div>
+
+      <div class="note-box" id="deviceTipBox">
+        <strong>Android 13+ / Oppo ColorOS:</strong> jika tombol <em>Asisten JP (Aksesibilitas)</em> berwarna abu-abu / terkunci, buka <strong>Info Aplikasi</strong> → ikon titik tiga pojok kanan atas → pilih <strong>Izinkan setelan terbatas</strong>, lalu aktifkan kembali di menu Aksesibilitas.
+      </div>
+
+      <div class="card mt-10">
+        <div class="card-title"><span>Cara Pakai Cepat</span></div>
+        <div class="muted" style="line-height:1.6;">
+          1. Aktifkan <strong>Tombol Melayang</strong>.<br />
+          2. Buka chat <strong>Admin JP</strong> di WhatsApp.<br />
+          3. Tap <strong>[JP]</strong> → aplikasi membaca nama/nomor di header, mencari bubble sesuai kunci produk, mengikutkan gambar terpisah bila ada, lalu menekan <strong>Teruskan</strong> ke kontak yang sama.<br />
+          4. Tap <strong>[Tanya]</strong> untuk mengisi &amp; kirim variasi "Jp". Tap <strong>[Stop]</strong> kapan saja untuk membatalkan.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KUNCI PRODUK -->
+    <section class="tab-panel" id="tab-rules">
+      <div class="card">
+        <div class="card-title">
+          <span>Aturan Kunci Produk (Murni Isi)</span>
+          <button class="btn btn-sm btn-primary" id="btnAddRule">+ Produk</button>
+        </div>
+        <p class="dim" style="margin:0 0 8px;">Disinkronkan otomatis ke layanan Kotlin. Tanpa syarat nomor penjual maupun grup label admin; teks asli &amp; Unicode bubble tetap 100% utuh.</p>
+        <div id="rulesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Uji Kunci Cepat</span></div>
+        <textarea id="testerInput" placeholder="Tempel potongan chat atau format JP (termasuk font Unicode/bullet)..."></textarea>
+        <div id="testerResult" class="match-box">Belum ada teks yang diuji.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETELAN -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="card">
+        <div class="card-title"><span>Keamanan &amp; Perilaku Otomatis</span></div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Berhenti sebelum klik Kirim</div>
+            <div class="dim">Direkomendasikan: cek mata 1 detik lalu tekan Kirim sendiri</div>
+          </div>
+          <input type="checkbox" class="switch" id="setPauseSend" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Utamakan pesan keluar (kanan)</div>
+            <div class="dim">Prioritaskan format yang pernah kamu kirim sendiri</div>
+          </div>
+          <input type="checkbox" class="switch" id="setPreferOut" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Batasi hanya pesan keluar</div>
+            <div class="dim">Abaikan bubble masuk dari admin</div>
+          </div>
+          <input type="checkbox" class="switch" id="setOnlyOut" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Ikutkan gambar terpisah di atas</div>
+            <div class="dim">Multi-select gambar jika tidak menyatu dalam caption</div>
+          </div>
+          <input type="checkbox" class="switch" id="setAdjImg" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Otomatis klik Kirim di [Tanya]</div>
+            <div class="dim">Jika mati, teks "Jp" hanya diisikan ke kolom chat</div>
+          </div>
+          <input type="checkbox" class="switch" id="setAutoTanya" />
+        </div>
+
+        <div class="grid-2 mt-8">
+          <div>
+            <label class="field-label" for="setMaxScrolls">Maks scroll ke atas</label>
+            <input type="number" id="setMaxScrolls" min="1" max="25" />
+          </div>
+          <div>
+            <label class="field-label" for="setWaMode">Target WhatsApp</label>
+            <select id="setWaMode">
+              <option value="auto">Auto (WA &amp; Bisnis)</option>
+              <option value="wa">WA Biasa saja</option>
+              <option value="w4b">WA Bisnis saja</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="setVariasiJp">Variasi teks tombol [Tanya] (1 per baris)</label>
+        <textarea id="setVariasiJp" style="min-height:92px;"></textarea>
+
+        <button class="btn btn-primary btn-block mt-10" id="btnSaveSettings">Simpan &amp; Sinkronkan</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Backup Konfigurasi (JSON)</span></div>
+        <div class="grid-2">
+          <button class="btn" id="btnExportConfig">Simpan ke Downloads</button>
+          <button class="btn" id="btnCopyConfig">Salin JSON</button>
+        </div>
+        <div class="mt-8">
+          <button class="btn btn-ghost btn-block" id="btnOpenImport">Restore dari Teks JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOG & RIWAYAT -->
+    <section class="tab-panel" id="tab-logs">
+      <div class="card">
+        <div class="card-title">
+          <span>Riwayat Aksi JP</span>
+          <button class="btn btn-sm btn-ghost" id="btnClearHistory">Bersihkan</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Log Diagnostik Layanan</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-sm" id="btnRefreshLogs">Muat</button>
+            <button class="btn btn-sm" id="btnCopyLogs">Salin</button>
+            <button class="btn btn-sm btn-danger" id="btnClearLogs">Hapus</button>
+          </div>
+        </div>
+        <div id="logsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Kontrol</span>
+      </button>
+      <button class="nav-btn" data-tab="rules">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Kunci</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Setelan</span>
+      </button>
+      <button class="nav-btn" data-tab="logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+        <span>Log</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL RULE -->
+  <div class="modal-backdrop" id="modalRule">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:16px;" id="modalRuleTitle">Aturan Kunci</h2>
+        <button class="btn btn-sm btn-ghost" data-close="modalRule">Tutup</button>
+      </div>
+      <input type="hidden" id="ruleId" />
+      <label class="field-label" for="ruleName">Nama Produk</label>
+      <input type="text" id="ruleName" placeholder="SERBA_3K" />
+      <label class="field-label" for="ruleMin">Minimal baris cocok</label>
+      <input type="number" id="ruleMin" min="1" max="50" value="4" />
+      <label class="field-label" for="ruleLines">Frasa unik (1 per baris, pisahkan alternatif dengan | )</label>
+      <textarea id="ruleLines" style="min-height:140px;" placeholder="apk jasun&#10;kamera ip | foto live"></textarea>
+      <div class="grid-2 mt-10">
+        <button class="btn btn-ghost" data-close="modalRule">Batal</button>
+        <button class="btn btn-primary" id="btnSaveRule">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORT -->
+  <div class="modal-backdrop" id="modalImport">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:16px;">Restore JSON</h2>
+        <button class="btn btn-sm btn-ghost" data-close="modalImport">Tutup</button>
+      </div>
+      <textarea id="importText" style="min-height:150px;font-family:var(--mono);font-size:11.5px;" placeholder='{"rules":[...]}'></textarea>
+      <div class="grid-2 mt-10">
+        <button class="btn btn-ghost" data-close="modalImport">Batal</button>
+        <button class="btn btn-primary" id="btnDoImport">Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const native = (typeof window.AndroidJP !== 'undefined') ? window.AndroidJP : null;
+
+      const DEFAULT_CONFIG = {
+        rules: [
+          {
+            id: 'rule_serba_3k',
+            nama: 'SERBA_3K',
+            minMatch: 5,
+            items: [
+              'apk jasun',
+              'apk nokos',
+              'nonton film',
+              'qr no ktp',
+              'kamera ip | foto live',
+              'music no iklan',
+              'pixleb | pixellab',
+              'jasa bikin logo'
+            ]
+          },
+          {
+            id: 'rule_suntik_sosmed',
+            nama: 'SUNTIK_SOSMED',
+            minMatch: 4,
+            items: [
+              'suntik ig | suntik instagram',
+              'tt | tiktok | tik tok',
+              'saluran wa',
+              'sosmed lainnya'
+            ]
+          }
+        ],
+        variasiJp: ['Jp', 'jp', 'P jp', 'Jp kak', 'Izin jp'],
+        maxScrolls: 8,
+        pauseBeforeSend: true,
+        preferOutgoing: true,
+        onlyOutgoing: false,
+        includeAdjacentImage: true,
+        autoSendTanya: true,
+        targetWaMode: 'auto'
+      };
+
+      let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      let permState = {
+        overlay: false,
+        accessibility: false,
+        notifications: false,
+        batteryIgnored: false,
+        overlayActive: false,
+        serviceConnected: false
+      };
+      let toastTimer = null;
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function loadConfig() {
+        try {
+          const raw = native ? native.getConfig() : localStorage.getItem('asisten_jp_cfg');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            config = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), parsed);
+            if (!Array.isArray(config.rules)) config.rules = DEFAULT_CONFIG.rules;
+          }
+        } catch {}
+      }
+
+      function persistConfig() {
+        const str = JSON.stringify(config);
+        try {
+          if (native) native.syncConfig(str);
+          else localStorage.setItem('asisten_jp_cfg', str);
+        } catch {}
+      }
+
+      function normalize(str) {
+        return String(str || '')
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function evalText(raw) {
+        const norm = normalize(raw);
+        if (!norm) return { empty: true };
+        let bestPass = null;
+        let bestAny = null;
+        for (const r of config.rules) {
+          const matched = [];
+          for (const item of r.items) {
+            const alts = String(item).split('|').map(normalize).filter(Boolean)
+              .map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
+            if (!alts.length) continue;
+            const re = new RegExp('\\b(?:' + alts.join('|') + ')\\b');
+            if (re.test(norm)) matched.push(item);
+          }
+          const detail = {
+            nama: r.nama,
+            skor: matched.length,
+            total: r.items.length,
+            minMatch: Number(r.minMatch) || 1,
+            matched,
+            lolos: matched.length >= (Number(r.minMatch) || 1)
+          };
+          if (!bestAny || (detail.skor / Math.max(1, detail.total)) > (bestAny.skor / Math.max(1, bestAny.total))) {
+            bestAny = detail;
+          }
+          if (detail.lolos && (!bestPass || detail.skor > bestPass.skor)) {
+            bestPass = detail;
+          }
+        }
+        return bestPass || bestAny || { empty: true };
+      }
+
+      function setBadge(id, ok, yesText, noText) {
+        const el = document.getElementById(id);
+        el.textContent = ok ? yesText : noText;
+        el.className = 'badge ' + (ok ? 'badge-ok' : 'badge-amber');
+      }
+
+      function refreshPerms() {
+        if (native) {
+          try { permState = JSON.parse(native.getPermissionStatus()); } catch {}
+        }
+        setBadge('badgeOverlayPerm', permState.overlay, 'Aktif', 'Mati');
+        setBadge('badgeA11yPerm', permState.accessibility && permState.serviceConnected, 'Aktif', permState.accessibility ? 'Restart' : 'Mati');
+        setBadge('badgeNotifPerm', permState.notifications, 'Aktif', 'Belum');
+        setBadge('badgeBatPerm', permState.batteryIgnored, 'Aman', 'Standar');
+
+        const ready = permState.overlay && permState.accessibility;
+        const dot = document.getElementById('topDot');
+        const pill = document.getElementById('topPill');
+        dot.className = 'dot' + (ready ? '' : ' off');
+        pill.className = 'pill ' + (ready ? 'ok' : 'warn');
+        pill.textContent = ready ? (permState.overlayActive ? 'Aktif' : 'Siap') : 'Cek izin';
+
+        const oBadge = document.getElementById('overlayBadge');
+        const oDesc = document.getElementById('overlayDesc');
+        const oBtn = document.getElementById('btnToggleOverlay');
+        if (permState.overlayActive) {
+          oBadge.textContent = 'ON';
+          oBadge.className = 'badge badge-ok';
+          oDesc.textContent = 'Status: Aktif mengambang di layar';
+          oBtn.textContent = 'Matikan Melayang';
+          oBtn.className = 'btn btn-danger';
+        } else {
+          oBadge.textContent = 'OFF';
+          oBadge.className = 'badge';
+          oDesc.textContent = 'Status: Nonaktif';
+          oBtn.textContent = 'Aktifkan Melayang';
+          oBtn.className = 'btn btn-primary';
+        }
+      }
+
+      function renderRules() {
+        const box = document.getElementById('rulesList');
+        if (!config.rules.length) {
+          box.innerHTML = '<div class="empty">Belum ada aturan produk.</div>';
+          return;
+        }
+        box.innerHTML = config.rules.map(r => `
+          <div class="list-item">
+            <div class="row-between">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:600;">${esc(r.nama)} <span class="badge badge-ok">${r.minMatch}/${r.items.length}</span></div>
+                <div class="dim mt-8" style="overflow-wrap:anywhere;">${esc(r.items.join(' · '))}</div>
+              </div>
+              <div class="row" style="gap:5px;">
+                <button class="btn btn-sm" data-edit-rule="${esc(r.id)}">Edit</button>
+                <button class="btn btn-sm btn-danger" data-del-rule="${esc(r.id)}">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderSettings() {
+        document.getElementById('setPauseSend').checked = !!config.pauseBeforeSend;
+        document.getElementById('setPreferOut').checked = !!config.preferOutgoing;
+        document.getElementById('setOnlyOut').checked = !!config.onlyOutgoing;
+        document.getElementById('setAdjImg').checked = !!config.includeAdjacentImage;
+        document.getElementById('setAutoTanya').checked = !!config.autoSendTanya;
+        document.getElementById('setMaxScrolls').value = config.maxScrolls || 8;
+        document.getElementById('setWaMode').value = config.targetWaMode || 'auto';
+        document.getElementById('setVariasiJp').value = (config.variasiJp || []).join('\n');
+      }
+
+      function renderLogs() {
+        let data = { logs: [], history: [] };
+        if (native) {
+          try { data = JSON.parse(native.getLogs()); } catch {}
+        }
+        const hEl = document.getElementById('historyList');
+        if (!data.history || !data.history.length) {
+          hEl.innerHTML = '<div class="empty">Belum ada riwayat aksi JP.</div>';
+        } else {
+          hEl.innerHTML = data.history.map(h => `
+            <div class="log-entry">
+              <div class="row-between">
+                <strong>${esc(h.target)}</strong>
+                <span class="badge ${h.status === 'Terkirim' ? 'badge-ok' : 'badge-amber'}">${esc(h.action)} · ${esc(h.status)}</span>
+              </div>
+              <div class="dim mono">${esc(h.time)} · ${esc(h.produk)}</div>
+            </div>
+          `).join('');
+        }
+
+        const lEl = document.getElementById('logsList');
+        if (!data.logs || !data.logs.length) {
+          lEl.innerHTML = '<div class="empty">Log diagnostik kosong.</div>';
+        } else {
+          lEl.innerHTML = data.logs.map(l => `
+            <div class="log-entry">
+              <span class="dim mono">[${esc(l.time)}]</span> ${esc(l.msg)}
+            </div>
+          `).join('');
+        }
+      }
+
+      function copyText(txt) {
+        if (native) return native.copyToClipboard(txt);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt);
+          return true;
+        }
+        return false;
+      }
+
+      // Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+          if (tab === 'logs') renderLogs();
+          if (tab === 'home') refreshPerms();
+        });
+      });
+
+      // Modals
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.getAttribute('data-close')).classList.remove('open'));
+      });
+
+      // Home actions
+      document.getElementById('btnRefreshPerms').addEventListener('click', () => {
+        refreshPerms();
+        showToast('Status izin diperbarui.');
+      });
+      document.getElementById('btnPermOverlay').addEventListener('click', () => native ? native.openOverlaySettings() : showToast('Hanya tersedia di APK native.'));
+      document.getElementById('btnPermA11y').addEventListener('click', () => native ? native.openAccessibilitySettings() : showToast('Hanya tersedia di APK native.'));
+      document.getElementById('btnPermNotif').addEventListener('click', () => native ? native.requestNotificationPermission() : showToast('Hanya tersedia di APK native.'));
+      document.getElementById('btnPermBat').addEventListener('click', () => native ? native.openBatterySettings() : showToast('Hanya tersedia di APK native.'));
+      document.getElementById('btnOpenAppInfo').addEventListener('click', () => native ? native.openAppInfoSettings() : showToast('Hanya tersedia di APK native.'));
+      document.getElementById('btnOpenWa').addEventListener('click', () => native ? native.openWhatsApp(config.targetWaMode || 'auto') : showToast('Hanya tersedia di APK native.'));
+
+      document.getElementById('btnToggleOverlay').addEventListener('click', () => {
+        if (!native) return showToast('Build jadi APK dulu lewat GitHub Actions.');
+        if (permState.overlayActive) {
+          native.stopOverlay();
+          setTimeout(refreshPerms, 300);
+          showToast('Tombol melayang dimatikan.');
+        } else {
+          const ok = native.startOverlay();
+          setTimeout(refreshPerms, 350);
+          showToast(ok ? 'Tombol melayang aktif — silakan buka WA.' : 'Izinkan Tampilkan di Atas Aplikasi dulu.');
+        }
+      });
+
+      // Rules
+      document.getElementById('btnAddRule').addEventListener('click', () => {
+        document.getElementById('modalRuleTitle').textContent = 'Tambah Aturan Produk';
+        document.getElementById('ruleId').value = '';
+        document.getElementById('ruleName').value = '';
+        document.getElementById('ruleMin').value = '4';
+        document.getElementById('ruleLines').value = '';
+        document.getElementById('modalRule').classList.add('open');
+      });
+
+      document.getElementById('rulesList').addEventListener('click', (e) => {
+        const eb = e.target.closest('[data-edit-rule]');
+        if (eb) {
+          const r = config.rules.find(x => x.id === eb.getAttribute('data-edit-rule'));
+          if (!r) return;
+          document.getElementById('modalRuleTitle').textContent = 'Edit Aturan Produk';
+          document.getElementById('ruleId').value = r.id;
+          document.getElementById('ruleName').value = r.nama;
+          document.getElementById('ruleMin').value = r.minMatch;
+          document.getElementById('ruleLines').value = r.items.join('\n');
+          document.getElementById('modalRule').classList.add('open');
+          return;
+        }
+        const db = e.target.closest('[data-del-rule]');
+        if (db) {
+          const id = db.getAttribute('data-del-rule');
+          config.rules = config.rules.filter(x => x.id !== id);
+          persistConfig();
+          renderRules();
+          showToast('Aturan dihapus.');
+        }
+      });
+
+      document.getElementById('btnSaveRule').addEventListener('click', () => {
+        const id = document.getElementById('ruleId').value;
+        const nama = document.getElementById('ruleName').value.trim().toUpperCase().replace(/\s+/g, '_');
+        const items = document.getElementById('ruleLines').value.split('\n').map(x => x.trim()).filter(Boolean);
+        let minMatch = Math.max(1, Number(document.getElementById('ruleMin').value) || 1);
+        if (!nama || !items.length) return showToast('Nama dan isi kata kunci wajib diisi.');
+        if (minMatch > items.length) minMatch = items.length;
+        if (id) {
+          const idx = config.rules.findIndex(x => x.id === id);
+          if (idx >= 0) config.rules[idx] = { id, nama, minMatch, items };
+        } else {
+          config.rules.push({ id: 'rule_' + Date.now().toString(36), nama, minMatch, items });
+        }
+        persistConfig();
+        renderRules();
+        document.getElementById('modalRule').classList.remove('open');
+        showToast('Aturan disimpan & disinkronkan.');
+      });
+
+      document.getElementById('testerInput').addEventListener('input', (e) => {
+        const res = evalText(e.target.value);
+        const box = document.getElementById('testerResult');
+        if (res.empty) {
+          box.className = 'match-box';
+          box.textContent = 'Belum ada teks yang diuji.';
+          return;
+        }
+        box.className = 'match-box ' + (res.lolos ? 'ok' : 'warn');
+        box.innerHTML = res.lolos
+          ? `<strong style="color:var(--accent)">LOLOS: ${esc(res.nama)}</strong> <span class="mono">(${res.skor}/${res.total}, min ${res.minMatch})</span><div class="dim mt-8">Cocok: ${esc(res.matched.join(', '))}</div>`
+          : `<strong style="color:var(--amber)">Belum lolos</strong> — terdekat: <span class="mono">${esc(res.nama)} ${res.skor}/${res.total} (min ${res.minMatch})</span>` + (res.matched.length ? `<div class="dim mt-8">Cocok: ${esc(res.matched.join(', '))}</div>` : '');
+      });
+
+      // Settings
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        config.pauseBeforeSend = document.getElementById('setPauseSend').checked;
+        config.preferOutgoing = document.getElementById('setPreferOut').checked;
+        config.onlyOutgoing = document.getElementById('setOnlyOut').checked;
+        config.includeAdjacentImage = document.getElementById('setAdjImg').checked;
+        config.autoSendTanya = document.getElementById('setAutoTanya').checked;
+        config.maxScrolls = Math.max(1, Math.min(25, Number(document.getElementById('setMaxScrolls').value) || 8));
+        config.targetWaMode = document.getElementById('setWaMode').value;
+        const vars = document.getElementById('setVariasiJp').value.split('\n').map(x => x.trim()).filter(Boolean);
+        config.variasiJp = vars.length ? vars : ['Jp'];
+        persistConfig();
+        showToast('Setelan disinkronkan ke layanan Aksesibilitas.');
+      });
+
+      document.getElementById('btnExportConfig').addEventListener('click', () => {
+        const json = JSON.stringify(config, null, 2);
+        if (native) {
+          const res = native.exportJsonFile('asisten-jp-config.json', json);
+          showToast(res.replace(/^OK: /, '').replace(/^ERROR: /, 'Gagal: '));
+        } else {
+          copyText(json);
+          showToast('JSON disalin.');
+        }
+      });
+
+      document.getElementById('btnCopyConfig').addEventListener('click', () => {
+        copyText(JSON.stringify(config, null, 2));
+        showToast('Konfigurasi JSON disalin.');
+      });
+
+      document.getElementById('btnOpenImport').addEventListener('click', () => {
+        document.getElementById('importText').value = '';
+        document.getElementById('modalImport').classList.add('open');
+      });
+
+      document.getElementById('btnDoImport').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('importText').value);
+          if (!Array.isArray(parsed.rules)) return showToast('Field "rules" tidak valid.');
+          config = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), parsed);
+          persistConfig();
+          renderRules();
+          renderSettings();
+          document.getElementById('modalImport').classList.remove('open');
+          showToast('Konfigurasi berhasil dipulihkan.');
+        } catch {
+          showToast('JSON tidak valid.');
+        }
+      });
+
+      // Logs
+      document.getElementById('btnRefreshLogs').addEventListener('click', () => { renderLogs(); showToast('Log diperbarui.'); });
+      document.getElementById('btnCopyLogs').addEventListener('click', () => {
+        if (!native) return showToast('Kosong di mode browser.');
+        const data = JSON.parse(native.getLogs());
+        const txt = (data.logs || []).map(l => `[${l.time}] ${l.msg}`).join('\n');
+        copyText(txt || 'Log kosong');
+        showToast('Log disalin.');
+      });
+      document.getElementById('btnClearLogs').addEventListener('click', () => {
+        if (native) native.clearLogs();
+        renderLogs();
+        showToast('Log diagnostik dihapus.');
+      });
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        if (native) native.clearHistory();
+        renderLogs();
+        showToast('Riwayat dihapus.');
+      });
+
+      window.onNativeResume = function () {
+        refreshPerms();
+        renderLogs();
+      };
+
+      loadConfig();
+      renderRules();
+      renderSettings();
+      refreshPerms();
+      renderLogs();
+    })();
+  </script>
+</body>
+</html>

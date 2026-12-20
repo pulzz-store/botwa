@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Asisten JP</string>
+    <string name="accessibility_service_label">Asisten JP (Aksesibilitas)</string>
+    <string name="accessibility_service_description">Membantu mencari pesan format JP yang cocok dengan aturan kunci produk di chat WhatsApp yang sedang kamu buka, lalu meneruskannya ke kontak yang sama atau mengisi pesan tanya Jp saat kamu menekan tombol melayang.</string>
+</resources>
