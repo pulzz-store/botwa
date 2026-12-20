@@ -1,9 +1,19 @@
-name: Build Asisten JP APK
+name: Build Debug APK
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      working_dir:
+        description: "Subfolder proyek (kosongkan jika di root)"
+        required: false
+        default: "."
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -15,60 +25,83 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
       - name: Setup Android SDK (runner preinstalled)
-        shell: bash
         run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          if [ ! -d "$SDK/cmdline-tools/latest/bin" ]; then
-            echo "Android cmdline-tools tidak ditemukan di $SDK"
-            exit 1
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          WORKDIR="${{ github.event.inputs.working_dir || '.' }}"
+          mkdir -p "$WORKDIR"
+          echo "sdk.dir=$SDK_DIR" > "$WORKDIR/local.properties"
+          SDKMGR="$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
           fi
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
-          set +o pipefail
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null
-          set -o pipefail
-
-      - name: Install Android 34 platform & build-tools
-        shell: bash
-        run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
-            set +o pipefail
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
-              "platforms;android-34" "build-tools;34.0.0" "platform-tools"
-            set -o pipefail
-          else
-            echo "Android 34 platform & build-tools 34.0.0 sudah tersedia."
+          if [ -n "$SDKMGR" ]; then
+            "$SDKMGR" "platforms;android-34"
+            "$SDKMGR" "build-tools;34.0.0"
           fi
+          echo "Using Android SDK at: $SDK_DIR"
 
       - name: Setup Gradle 8.7
-        shell: bash
-        run: |
-          GRADLE_VER="8.7"
-          DEST="$RUNNER_TEMP/gradle-${GRADLE_VER}"
-          curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VER}-bin.zip" -o "$RUNNER_TEMP/gradle.zip"
-          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
-          echo "$DEST/bin" >> "$GITHUB_PATH"
-          "$DEST/bin/gradle" --version
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        working-directory: ${{ github.event.inputs.working_dir || '.' }}
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8"
+        run: |
+          if [ -f "./gradlew" ] && [ -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
+            echo "Menggunakan Gradle Wrapper (./gradlew)"
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            echo "Gradle wrapper JAR tidak ada, fallback ke Gradle 8.7"
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
 
       - name: Verify APK output
-        shell: bash
+        id: find_apk
+        working-directory: ${{ github.event.inputs.working_dir || '.' }}
         run: |
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          APK_PATH=$(find . -type f -path "*/outputs/apk/*" -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find . -type f -name "*.apk" | head -n 1)
+          fi
+          if [ -z "$APK_PATH" ]; then
+            echo "ERROR: Tidak ada file .apk yang dihasilkan."
+            exit 1
+          fi
+          APK_ABS="$(realpath "$APK_PATH")"
+          echo "Found APK: $APK_ABS"
+          echo "apk_path=$APK_ABS" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AsistenJP-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: app-debug-apk
+          path: ${{ steps.find_apk.outputs.apk_path }}
+          retention-days: 14
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-build-${{ github.run_number }}"
+          TITLE="APK Build #${{ github.run_number }}"
+          NOTES="Commit: ${{ github.sha }} | Branch: ${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${{ steps.find_apk.outputs.apk_path }}" --clobber
+          else
+            gh release create "$TAG" "${{ steps.find_apk.outputs.apk_path }}" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --latest || echo "Peringatan: Gagal membuat GitHub Release (cek Workflow Read & Write permissions)."
+          fi
