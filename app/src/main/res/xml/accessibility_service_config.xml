@@ -2,10 +2,10 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagReportViewIds|flagIncludeNotImportantViews"
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="true"
-    android:description="@string/accessibility_service_description"
+    android:description="@string/accessibility_desc"
     android:notificationTimeout="120"
     android:packageNames="com.whatsapp,com.whatsapp.w4b"
-    android:settingsActivity="id.asistenjp.app.MainActivity" />
+    android:settingsActivity="id.pulzzstore.asistenjp.ui.MainActivity" />

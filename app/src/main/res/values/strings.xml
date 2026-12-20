@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Asisten JP</string>
-    <string name="accessibility_service_label">Asisten JP (Aksesibilitas)</string>
-    <string name="accessibility_service_description">Membantu mencari pesan format JP yang cocok dengan aturan kunci produk di chat WhatsApp yang sedang kamu buka, lalu meneruskannya ke kontak yang sama atau mengisi pesan tanya Jp saat kamu menekan tombol melayang.</string>
+    <string name="accessibility_label">Asisten JP (Aksesibilitas)</string>
+    <string name="accessibility_desc">Membantu otomasi pengecekan dan penerusan ulang pesan Jasa Post (JP) di WhatsApp dengan timer aman dan jeda terkontrol.</string>
+    <string name="notif_channel_name">Kontrol Melayang Asisten JP</string>
+    <string name="notif_title">Asisten JP aktif</string>
+    <string name="notif_body">Tombol melayang [JP] [Tanya] [Stop] siap digunakan.</string>
 </resources>

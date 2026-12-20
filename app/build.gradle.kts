@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "id.asistenjp.app"
+    namespace = "id.pulzzstore.asistenjp"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "id.asistenjp.app"
-        minSdk = 26
+        applicationId = "id.pulzzstore.asistenjp"
+        minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     buildTypes {
@@ -36,9 +36,14 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    buildFeatures {
+        viewBinding = false
+    }
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
 }
